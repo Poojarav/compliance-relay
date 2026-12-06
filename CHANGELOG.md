@@ -1,8 +1,17 @@
 # Changelog
 
-## Unreleased
+## 0.6.0
 
+Built to help teams make the case to leadership for investing in compliance work, following a suggestion from Roman Zhukov.
+
+- **For leadership.** A plain-language summary of the result: the real engineering time, whether the work fits, the latest start date, the cost of being late, and the ask. Copy it as text or print it on one page. The spreadsheet has the same summary in cells J41 to J46.
+- **What each decision buys.** The weeks recovered by four decisions, each applied to your own inputs and recalculated: mid-cycle entry, parallel handoffs, agreeing dependency dates on day one, and protecting the team's time. Includes all four together.
+- **The ask.** The calculator picks the smallest set of these decisions that makes the work fit, adding the one that recovers the most at each step.
+- "Copy results as text" now includes what each decision buys.
+- Guide: new section, "Making the case to leadership", with the worked example.
+- Spreadsheet: the "Where the time goes" chart no longer covers the cost-of-being-late cells.
 - Survey questions: new optional questions 11–13 on prior regimes (RED Delegated Act / EN 18031, IEC 62443-4-1 and others), what carried over, and whether the same team is doing the CRA work. Suggested by Dishanth Chinnappa in [#1](https://github.com/Poojarav/compliance-relay/issues/1).
+- The printable worksheet is unchanged.
 
 ## 0.5.0
 
@@ -41,4 +50,7 @@ Prompted by feedback at the OpenSSF Global Cyber Policy Working Group (9 Novembe
 - A conformity assessment step, for products that need a notified body, with the route and time as your inputs
 - A checklist of CRA work areas to help estimate the engineering work
 - Comparing two scenarios side by side
+- Links from each constraint to OpenSSF projects and resources that help close the gap
+- A one-page business case template to bring to leadership
+- Naming any regulation and its deadline, with the CRA as the default example
 - Calculator inputs for an earlier checkpoint, capacity changes during the window, and upstream release cadence
