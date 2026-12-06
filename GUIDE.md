@@ -2,7 +2,7 @@
 
 ### How much of a regulatory deadline actually reaches the engineers who must deliver?
 
-*Version 0.5.0 · Pooja Ravichandra · Not legal advice · Licensed under CC BY 4.0*
+*Version 0.6.0 · Pooja Ravichandra · Not legal advice · Licensed under CC BY 4.0*
 
 ---
 
@@ -124,6 +124,35 @@ Two optional inputs turn the verdict into a business case:
 
 In the worked example, a company with €1 billion in turnover and €52 million a year of EU sales for the product faces a maximum fine of €25 million, and about €5.3 million of sales at risk from a delay of about 5.3 weeks. These are estimates, not legal advice.
 
+## Making the case to leadership
+
+Most compliance work does not fail for lack of engineers. It fails because nobody approved the changes that would have given engineers the time. The calculator now turns your numbers into that case.
+
+**For leadership.** A short, plain-language summary you can paste into an email or print on one page: the deadline and the weeks of work the team can really deliver, whether the work fits, the latest date it must start, the cost of being late (if you enter turnover and EU revenue), and **the ask**: the smallest set of decisions that makes the work fit. The spreadsheet has the same summary in cells J41 to J46.
+
+**What each decision buys.** Four decisions leadership can make, each applied to your own inputs, with everything else recalculated:
+
+| Decision | What changes in the model |
+| --- | --- |
+| Let compliance work enter mid-cycle | Work starts when the requirement arrives, not at the next planning cycle |
+| Run the handoffs in parallel | Every handoff runs alongside the first, as one working group |
+| Agree dependency dates on day one | Teams you depend on start when the clock starts, not when the requirement reaches engineers |
+| Protect the team's time | The capacity reductions you listed are removed |
+
+In the worked example:
+
+| Decision | Weeks recovered | Result |
+| --- | --- | --- |
+| Let compliance work enter mid-cycle | +2.8 | Short by 0.9 weeks |
+| Run all five handoffs in parallel | +8.5 | Fits, 4.8 weeks to spare |
+| Agree dependency dates on day one | 0 | Short by 3.7 weeks: the planning wait already hides the dependency |
+| Protect the team's time | +2.3 | Short by 1.4 weeks |
+| All of these together | +14.2 | Fits, 10.5 weeks to spare |
+
+To build the ask, the calculator adds the decision that recovers the most, recalculates, and repeats until the work fits. Here one decision is enough: running all five handoffs in parallel brings the requirement to engineers before the January planning cycle. Running only legal interpretation and compliance policy in parallel, as in the table above, recovers nothing on its own, because the requirement still misses January and waits for April. That is why the calculator recalculates every decision instead of adding up savings.
+
+Only count a decision your organization can actually make. If some handoffs truly must wait for others, mark only the ones that can run together as parallel in your inputs, and read the result from there.
+
 ## Winning time back: a 90-day plan
 
 Start with your biggest loss.
@@ -156,6 +185,7 @@ The Compliance Relay is not specific to one regulation. Enter any deadline: late
 - This is a planning model, not a prediction. Its answers are only as good as the numbers you enter.
 - Weeks are calendar weeks. Time off and other duties are handled through capacity, and full stops through blocked periods.
 - The delay and sales-at-risk figures are simple estimates that ignore blocked periods after the deadline.
+- "What each decision buys" models each decision in its simplest form: all handoffs in parallel, all dependencies starting on day one, all listed capacity reductions removed. Real changes are often partial; enter them in your inputs to see their exact effect.
 - Handoff durations vary widely, and little public data exists on them yet.
 - The spreadsheet counts overlapping blocked periods twice, and its latest-start date is an approximation. The web calculator counts day by day.
 - It is not legal advice and does not interpret the CRA.

@@ -99,6 +99,19 @@ footer{font-size:12.5px;color:var(--muted);display:grid;gap:6px;max-width:90ch}
 .notes{margin:0;padding-left:18px;display:grid;gap:8px;font-size:14px}
 .notes li{color:var(--ink)}
 .notes li span{color:var(--muted)}
+.lead{border-left:4px solid var(--eng)}
+.lead ol{margin:0;padding-left:20px;display:grid;gap:10px;font-size:15.5px}
+.lead ol li b{font-weight:600}
+.lead .ask{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:12px 14px;font-size:15px}
+.buys td.n b{color:var(--good)}
+.buys td:nth-child(3){min-width:160px}
+.buys tr.total td{border-top:2px solid var(--line);font-weight:600}
+@media print{
+  body.print-lead header,body.print-lead footer,body.print-lead #f,body.print-lead .grid > div > section:not(#leadPanel){display:none}
+  body.print-lead .grid{display:block}
+  body.print-lead #leadPanel{border:0;padding:0}
+  body.print-lead #leadPanel .btns,body.print-lead #leadPanel .toast,body.print-lead #leadPanel .hint{display:none}
+}
 @media (prefers-reduced-motion:no-preference){.seg,.freeze{transition:left .25s ease,width .25s ease}}
 </style>
 </head>
@@ -106,7 +119,7 @@ footer{font-size:12.5px;color:var(--muted);display:grid;gap:6px;max-width:90ch}
 
 <div class="wrap">
   <header>
-    <div class="eyebrow">The Compliance Relay · Version 0.5.0</div>
+    <div class="eyebrow">The Compliance Relay · Version 0.6.0</div>
     <h1>How much CRA time do your engineers really have?</h1>
     <p class="lede">A regulation's deadline is not your engineers' deadline. Requirements pass through handoffs, wait on other teams, compete for people's time, and run into freezes, releases and audits. Add the constraints your organization actually has to see the real engineering window before the EU Cyber Resilience Act applies in full, whether the work fits, and when it must start.</p>
   </header>
@@ -220,6 +233,21 @@ footer{font-size:12.5px;color:var(--muted);display:grid;gap:6px;max-width:90ch}
         </div>
       </section>
 
+      <section class="panel lead" id="leadPanel" aria-live="polite">
+        <h2>For leadership</h2>
+        <ol id="leadList"></ol>
+        <div class="ask" id="leadAsk"></div>
+        <div class="btns"><button type="button" class="primary" id="copyLead">Copy for leadership</button><button type="button" id="printLead">Print one page</button></div>
+        <p class="hint">A plain-language summary to paste into an email or bring to a planning meeting. Add turnover and EU revenue below to include the cost of being late.</p>
+        <div class="toast" id="leadToast" role="status"></div>
+      </section>
+
+      <section class="panel">
+        <h2>What each decision buys</h2>
+        <div style="overflow-x:auto"><table class="buys"><thead><tr><th>Decision</th><th style="text-align:right">Weeks recovered</th><th>Result</th></tr></thead><tbody id="buys"></tbody></table></div>
+        <p class="hint">Each row changes one thing in your own inputs and recalculates everything else. Changes interact: one that recovers nothing on its own, because the next planning cycle absorbs the gain, can matter in combination. Only include a change your organization can actually make.</p>
+      </section>
+
       <section class="panel">
         <h2>Where the time goes</h2>
         <div style="overflow-x:auto"><table><thead><tr><th>Loss</th><th style="text-align:right">Weeks</th><th style="text-align:right">Share of calendar</th></tr></thead><tbody id="losses"></tbody></table></div>
@@ -324,9 +352,9 @@ footer{font-size:12.5px;color:var(--muted);display:grid;gap:6px;max-width:90ch}
     S.caps=S.caps.map((r,i)=>({label:$(`cap-${i}-label`).value,pct:+$(`cap-${i}-pct`).value||0}));
     S.blocks=S.blocks.map((r,i)=>({label:$(`block-${i}-label`).value,from:$(`block-${i}-from`).value,to:$(`block-${i}-to`).value,repeat:$(`block-${i}-repeat`).checked}));
   }
-  function blockRanges(t0,dl){
+  function blockRanges(St,t0,dl){
     const out=[];
-    S.blocks.forEach(b=>{const a=toDay(b.from),e=toDay(b.to);if(a===null||e===null)return;const len=e<a?null:e-a;if(len===null)return;
+    St.blocks.forEach(b=>{const a=toDay(b.from),e=toDay(b.to);if(a===null||e===null)return;const len=e<a?null:e-a;if(len===null)return;
       if(!b.repeat){out.push({label:b.label,a,b:e+1});return;}
       const pa=parts(a);for(let y=parts(t0).y-1;y<=parts(dl).y+1;y++){const s=Date.UTC(y,pa.m,pa.d)/864e5;out.push({label:b.label,a:s,b:s+len+1});}});
     return out;
@@ -335,27 +363,30 @@ footer{font-size:12.5px;color:var(--muted);display:grid;gap:6px;max-width:90ch}
   function unionDays(a,b,list){let n=0;for(let d=Math.floor(a);d<b;d++){if(list.some(r=>d>=r.a&&d<r.b))n++;}return n;}
   function cycleNext(dn,cad,sm){const y=parts(dn).y;let best=null;for(let yy=y-1;yy<=y+3;yy++)for(let k=0;k<12/cad;k++){const mi=(sm-1+k*cad)%12,yr=yy+Math.floor((sm-1+k*cad)/12),c=Date.UTC(yr,mi,1)/864e5;if(c>=dn&&(best===null||c<best))best=c;}return best;}
   function cyclePrev(dn,cad,sm){const y=parts(dn).y;let best=null;for(let yy=y-3;yy<=y+1;yy++)for(let k=0;k<12/cad;k++){const mi=(sm-1+k*cad)%12,yr=yy+Math.floor((sm-1+k*cad)/12),c=Date.UTC(yr,mi,1)/864e5;if(c<=dn&&(best===null||c>best))best=c;}return best;}
-  function relayWeeks(){let total=0,group=0;S.relay.forEach((r,i)=>{const w=Math.max(0,r.weeks);if(i>0&&r.par){group=Math.max(group,w);}else{total+=group;group=w;}});return total+group;}
+  function relayWeeks(St){let total=0,group=0;St.relay.forEach((r,i)=>{const w=Math.max(0,r.weeks);if(i>0&&r.par){group=Math.max(group,w);}else{total+=group;group=w;}});return total+group;}
   let last=null;
-  function compute(){
-    const t0=toDay(S.today),dl=toDay(S.deadline);
-    if(t0===null||dl===null||dl<=t0){last=null;$("engW").textContent="—";$("ofW").textContent="Set a deadline after the clock start";const chip=$("chip");chip.textContent="Check the dates";chip.style.color="var(--muted)";["fKick","fArrive","fStart","fFinish","fCap"].forEach(id=>$(id).textContent="—");$("bar").innerHTML="";$("axis").innerHTML="";$("losses").innerHTML="";$("fixes").innerHTML="";["iFine","iDelay","iRev"].forEach(id=>$(id).textContent="—");renderSize();return;}
-    const relayW=relayWeeks(),relayEnd=t0+relayW*7;
-    const g=toDay(S.guidance),arrive=g!==null&&g>relayEnd?g:relayEnd;
-    const cad=+S.cadence,sm=+S.cycleStart;
-    const planStart=S.midcycle?arrive:cycleNext(arrive,cad,sm);
-    const depW=S.deps.reduce((m,d)=>Math.max(m,Math.max(0,d.weeks)),0);
-    const depReady=arrive+depW*7;
+  function model(St,opt){
+    opt=opt||{};
+    const t0=toDay(St.today),dl=toDay(St.deadline);
+    if(t0===null||dl===null||dl<=t0)return null;
+    const relayW=relayWeeks(St),relayEnd=t0+relayW*7;
+    const g=toDay(St.guidance),arrive=g!==null&&g>relayEnd?g:relayEnd;
+    const cad=+St.cadence,sm=+St.cycleStart;
+    const planStart=St.midcycle?arrive:cycleNext(arrive,cad,sm);
+    const depW=St.deps.reduce((m,d)=>Math.max(m,Math.max(0,d.weeks)),0);
+    const depReady=opt.depEarly?Math.max(arrive,t0+depW*7):arrive+depW*7;
     const start=Math.max(planStart,depReady);
-    const cap=Math.min(100,Math.max(5,S.capBase-S.caps.reduce((t,c)=>t+Math.max(0,c.pct),0)))/100;
-    const blocks=blockRanges(t0,dl);
-    const cc=Math.max(0,S.cc),ev=Math.max(0,S.ev);
+    const cap=Math.min(100,Math.max(5,St.capBase-St.caps.reduce((t,c)=>t+Math.max(0,c.pct),0)))/100;
+    const blocks=blockRanges(St,t0,dl);
+    const cc=Math.max(0,St.cc),ev=Math.max(0,St.ev);
     let finish=dl-(cc+ev)*7;
     let moved=true,guard=0;while(moved&&guard<20){moved=false;guard++;for(const r of blocks){if(finish>r.a&&finish<=r.b){finish=r.a;moved=true;}}}
     const total=dl-t0;
     const blockedInWindow=finish>start?unionDays(start,finish,blocks):0;
     const workingDays=finish>start?(finish-start)-blockedInWindow:0;
     const engDays=workingDays*cap;
+    const need=Math.max(0,St.work)*7;
+    if(opt.light)return{engDays,need,cap};
     const clamp=x=>Math.min(Math.max(x,t0),dl);
     const segs=[];let cur=t0;
     const push=(end,color,label)=>{const e=clamp(Math.max(cur,end));if(e>cur)segs.push({a:cur,b:e,color,label});cur=e;};
@@ -386,14 +417,54 @@ footer{font-size:12.5px;color:var(--muted);display:grid;gap:6px;max-width:90ch}
     losses.push({k:"ship",label:"Code complete ahead of the release",d:shipLoss,c:"var(--ship)"});
     losses.push({k:"ev",label:"Validation, evidence and audit preparation",d:evLoss,c:"var(--evid)"});
     const shown=losses.filter(x=>x.d>0.5);
-    const need=Math.max(0,S.work)*7, needCal=need/cap;
+    const needCal=need/cap;
     let c2=finish,acc=0,gg=0;const inBlock=d=>blocks.some(r=>d>=r.a&&d<r.b);
     while(acc<needCal&&gg<6000){c2-=1;gg++;if(!inBlock(c2))acc++;}
     const latestStart=c2;
-    let arriveBy=latestStart-depW*7;
-    if(!S.midcycle){const p=cyclePrev(latestStart,cad,sm);if(p!==null)arriveBy=Math.min(arriveBy,p);}
+    let arriveBy=opt.depEarly?latestStart:latestStart-depW*7;
+    if(!St.midcycle){const p=cyclePrev(latestStart,cad,sm);if(p!==null)arriveBy=Math.min(arriveBy,p);}
     const kickoff=arriveBy-relayW*7;
-    render({t0,dl,total,arrive,start,finish,engDays,blocks,segs,losses:shown,need,kickoff,cap});
+    return {t0,dl,total,arrive,start,finish,engDays,blocks,segs,losses:shown,need,kickoff,cap};
+  }
+  /* Decisions leadership can make. Each one changes the user's own inputs and reruns the same model. */
+  const LEVERS=[
+    {k:"midcycle",name:"Let compliance work enter mid-cycle",desc:"Reserve a standing slice of each plan so the work starts when the requirement arrives, not at the next planning cycle.",
+      ok:St=>!St.midcycle,apply:(St,o)=>{St.midcycle=true;}},
+    {k:"parallel",name:"Run the handoffs in parallel",desc:"Every handoff runs alongside the first, as one working group with legal, compliance, security and an engineering lead. If some steps truly must wait for others, mark only those as parallel in your inputs instead.",
+      ok:St=>St.relay.length>1&&St.relay.some((r,i)=>i>0&&!r.par),apply:(St,o)=>{St.relay=St.relay.map((r,i)=>({...r,par:i>0}));}},
+    {k:"deps",name:"Agree dependency dates on day one",desc:"Ask the teams you depend on to start when the clock starts, instead of after the requirement reaches engineers.",
+      ok:St=>St.deps.some(d=>d.weeks>0),apply:(St,o)=>{o.depEarly=true;}},
+    {k:"cap",name:"Protect the team's time",desc:"Move the competing work you listed off this team, or fund extra people. Only count reductions that can actually move.",
+      ok:St=>St.caps.some(c=>c.pct>0),apply:(St,o)=>{St.caps=[];}}
+  ];
+  const clone=St=>JSON.parse(JSON.stringify(St));
+  function runWith(keys){const St=clone(S),o={light:true};keys.forEach(k=>LEVERS.find(l=>l.k===k).apply(St,o));return model(St,o);}
+  function verdictText(engW,needW){
+    if(engW<=0)return "No engineering time left";
+    if(needW<=0)return "—";
+    const sp=engW-needW;
+    if(sp<-0.05)return `Short by ${r1(-sp)} weeks`;
+    if(sp<0.05)return "Just fits";
+    return `Fits, ${r1(sp)} weeks to spare`;
+  }
+  function levers(r){
+    const base=wk(r.engDays),needW=r.need/7,avail=LEVERS.filter(l=>l.ok(S));
+    const each=avail.map(l=>{const m=runWith([l.k]);return {l,engW:wk(m.engDays),gain:wk(m.engDays)-base};});
+    const all=avail.length?wk(runWith(avail.map(l=>l.k)).engDays):base;
+    /* The ask: add the decision that recovers the most, recalculate, and repeat until the work fits. */
+    let chosen=[],cur=base;
+    while(needW>0&&cur<needW-0.05){
+      let best=null;
+      avail.filter(l=>!chosen.includes(l.k)).forEach(l=>{const v=wk(runWith([...chosen,l.k]).engDays);if(v-cur>0.05&&(!best||v>best.v))best={k:l.k,v};});
+      if(!best)break;chosen.push(best.k);cur=best.v;
+    }
+    if(needW>0&&cur<needW-0.05&&all>cur+0.05){chosen=avail.map(l=>l.k);cur=all;}
+    return {base,needW,each,all,avail,chosen,askW:cur};
+  }
+  function compute(){
+    const r=model(S);
+    if(!r){last=null;$("engW").textContent="—";$("ofW").textContent="Set a deadline after the clock start";const chip=$("chip");chip.textContent="Check the dates";chip.style.color="var(--muted)";["fKick","fArrive","fStart","fFinish","fCap"].forEach(id=>$(id).textContent="—");$("bar").innerHTML="";$("axis").innerHTML="";$("losses").innerHTML="";$("fixes").innerHTML="";$("buys").innerHTML="";$("leadList").innerHTML="";$("leadAsk").textContent="";["iFine","iDelay","iRev"].forEach(id=>$(id).textContent="—");renderSize();return;}
+    render(r);
   }
   const FIX={
     relay:["Interpret in parallel, not in sequence","Bring legal, compliance, security and an engineering lead into one working group from day one, and name the partner teams up front. Each handoff you remove gives back its full duration."],
@@ -443,6 +514,7 @@ footer{font-size:12.5px;color:var(--muted);display:grid;gap:6px;max-width:90ch}
     sorted.forEach(l=>{if(used.has(l.k)||used.size>=3)return;used.add(l.k);const[t,p]=FIX[l.k];const li=document.createElement("li");li.style.setProperty("--c",l.c);li.innerHTML=`<div><b>${t}</b><p>${p}</p></div>`;fx.appendChild(li);});
     if(!sorted.length)fx.innerHTML="<li><div><b>No losses to recover</b><p>Your inputs leave the full calendar for engineering.</p></div></li>";
     renderImpact(r,spare);renderSize();
+    r.lv=levers(r);renderBuys(r);renderLead(r);
   }
   const eur=m=>m>=1000?`€${(m/1000).toLocaleString(undefined,{maximumFractionDigits:2})}B`:`€${(Math.round(m*10)/10).toLocaleString(undefined,{maximumFractionDigits:1})}M`;
   function renderImpact(r,spare){
@@ -465,11 +537,46 @@ footer{font-size:12.5px;color:var(--muted);display:grid;gap:6px;max-width:90ch}
     n.innerHTML=items.map(([a,b])=>`<li>${esc(a)}${b?` <span>${esc(b)}</span>`:""}</li>`).join("");
     $("sizeTitle").textContent=sz?`What the CRA says for ${SIZE_NAME[sz]} companies`:"What the CRA says about company size";
   }
+  function renderBuys(r){
+    const L=r.lv,tb=$("buys");tb.innerHTML="";
+    if(!L.avail.length){tb.innerHTML=`<tr><td colspan="3">Your inputs already include these decisions. To recover more time, look at scope, release lead time and evidence preparation.</td></tr>`;return;}
+    L.each.forEach(e=>{const tr=document.createElement("tr");
+      tr.innerHTML=`<td><b>${esc(e.l.name)}</b><div class="hint">${esc(e.l.desc)}</div></td><td class="n">${e.gain>0.05?`<b>+${r1(e.gain)}</b>`:"0"}</td><td>${verdictText(e.engW,L.needW)}</td>`;tb.appendChild(tr);});
+    if(L.avail.length>1){const tr=document.createElement("tr");tr.className="total";
+      tr.innerHTML=`<td>All of these together</td><td class="n">${L.all-L.base>0.05?`+${r1(L.all-L.base)}`:"0"}</td><td>${verdictText(L.all,L.needW)}</td>`;tb.appendChild(tr);}
+  }
+  const andList=a=>a.length>1?a.slice(0,-1).join(", ")+" and "+a[a.length-1]:(a[0]||"");
+  function leadLines(r){
+    const L=r.lv,engW=wk(r.engDays),totW=wk(r.total),needW=r.need/7,spare=engW-needW,out=[];
+    out.push(`The deadline is ${fmt(r.dl)}, ${r1(totW)} weeks from ${fmt(r.t0)}. After handoffs, waiting and blocked periods, the team can deliver ${r1(engW)} weeks of work in that time.`);
+    if(needW>0){
+      out.push(spare<-0.05?`The work needs ${r1(needW)} weeks. As things stand, we are short by ${r1(-spare)} weeks.`:spare<0.05?`The work needs ${r1(needW)} weeks. It just fits, with nothing to spare.`:`The work needs ${r1(needW)} weeks. It fits, with ${r1(spare)} weeks to spare.`);
+      out.push(r.kickoff<r.t0?`To finish on time, work needed to start ${r1(wk(r.t0-r.kickoff))} weeks before ${fmt(r.t0)}. We are already late.`:`To finish on time, the first handoff must begin by ${fmt(r.kickoff)}, ${r1(wk(r.kickoff-r.t0))} weeks from ${fmt(r.t0)}.`);
+    }
+    const t=S.turnover,rev=S.euRev;
+    if(needW>0&&spare<-0.05){
+      const delayW=(-spare)/Math.max(r.cap,0.05);
+      let c=`If we are late, the work finishes about ${r1(delayW)} weeks after the deadline.`;
+      if(t!=="")c+=` The maximum CRA fine is ${eur(Math.max(15,0.025*t))}.`;
+      if(rev!=="")c+=` About ${eur(rev/52*delayW)} of EU sales would be at risk while the product can't be placed on the EU market.`;
+      out.push(c);
+    }else if(t!==""){out.push(`For context, the maximum CRA fine for non-compliance is ${eur(Math.max(15,0.025*t))}.`);}
+    let ask;
+    if(needW<=0)ask="Enter the engineering work needed to see what to ask for.";
+    else if(spare>=-0.05)ask=L.avail.length&&L.all-L.base>0.05?`The ask: keep the plan on track. For extra buffer: ${andList(L.each.filter(e=>e.gain>0.05).map(e=>e.l.name.toLowerCase()))}.`:"The ask: keep the plan on track and protect the team's time for this work.";
+    else if(L.chosen.length){const names=L.chosen.map(k=>LEVERS.find(l=>l.k===k).name.toLowerCase());const sp=L.askW-needW;
+      ask=`The ask: ${andList(names)}. ${names.length>1?"Together these recover":"This recovers"} ${r1(L.askW-L.base)} weeks, so the work ${sp<-0.05?`is still short by ${r1(-sp)} weeks. Reduce scope, add people or start sooner.`:sp<0.05?"just fits.":`fits, with ${r1(sp)} weeks to spare.`}`;}
+    else ask="The ask: none of the decisions in this calculator closes the gap. Reduce scope, add people or start sooner.";
+    return {lines:out,ask};
+  }
+  function renderLead(r){const x=leadLines(r);$("leadList").innerHTML=x.lines.map(l=>`<li>${esc(l)}</li>`).join("");$("leadAsk").textContent=x.ask;}
+  function leadText(){if(!last)return "";const x=leadLines(last);return ["Compliance deadline: summary for leadership","",...x.lines.map((l,i)=>`${i+1}. ${l}`),"",x.ask,"","Calculated with the Compliance Relay v0.6.0 (https://poojarav.github.io/compliance-relay/). A planning model based on our own estimates. Not legal advice."].join("\n");}
   function summary(){
     if(!last)return"";const r=last;
     const lines=["Compliance Relay results",`Clock: ${fmt(r.t0)} to ${fmt(r.dl)} (${r1(wk(r.total))} weeks)`,`Requirement reaches engineers: ${fmt(Math.min(r.arrive,r.dl))}`,`Engineering can start: ${fmt(Math.min(r.start,r.dl))}`,`Real engineering deadline: ${fmt(Math.max(r.t0,r.finish))}`,`Capacity available: ${Math.round(r.cap*100)}%`,`Engineering work possible: ${r1(wk(r.engDays))} weeks`,`Engineering work needed: ${r1(r.need/7)} weeks`,`Latest date the first handoff must begin: ${r.kickoff<r.t0?`already late by ${r1(wk(r.t0-r.kickoff))} weeks`:fmt(r.kickoff)}`,...(S.size?[`Company size: ${S.size}`]:[]),`Maximum CRA fine: ${$("iFine").textContent}`,`Estimated delay: ${$("iDelay").textContent}`,`EU sales at risk: ${$("iRev").textContent}`,"","Where the time goes:"];
     [...r.losses].sort((a,b)=>b.d-a.d).forEach(l=>lines.push(`- ${l.label}: ${r1(wk(l.d))} weeks`));
-    lines.push("","The Compliance Relay v0.5.0. Generic planning model. Not legal advice.");
+    if(r.lv&&r.lv.avail.length){lines.push("","What each decision buys:");r.lv.each.forEach(e=>lines.push(`- ${e.l.name}: +${r1(Math.max(0,e.gain))} weeks (${verdictText(e.engW,r.lv.needW)})`));if(r.lv.avail.length>1)lines.push(`- All of these together: +${r1(Math.max(0,r.lv.all-r.lv.base))} weeks (${verdictText(r.lv.all,r.lv.needW)})`);}
+    lines.push("","The Compliance Relay v0.6.0. Generic planning model. Not legal advice.");
     return lines.join("\n");
   }
   $("copy").addEventListener("click",()=>{const txt=summary(),toast=$("toast");
@@ -477,6 +584,13 @@ footer{font-size:12.5px;color:var(--muted);display:grid;gap:6px;max-width:90ch}
     const fallback=()=>{const ta=document.createElement("textarea");ta.value=txt;ta.style.width="100%";ta.rows=8;toast.textContent="Select the text below and copy it.";toast.after(ta);ta.select();};
     try{navigator.clipboard.writeText(txt).then(done,fallback);}catch(e){fallback();}
   });
+  $("copyLead").addEventListener("click",()=>{const txt=leadText(),toast=$("leadToast");
+    const done=()=>{toast.textContent="Copied the leadership summary.";setTimeout(()=>toast.textContent="",2500);};
+    const fallback=()=>{const ta=document.createElement("textarea");ta.value=txt;ta.style.width="100%";ta.rows=8;toast.textContent="Select the text below and copy it.";toast.after(ta);ta.select();};
+    try{navigator.clipboard.writeText(txt).then(done,fallback);}catch(e){fallback();}
+  });
+  $("printLead").addEventListener("click",()=>{document.body.classList.add("print-lead");window.print();});
+  window.addEventListener("afterprint",()=>document.body.classList.remove("print-lead"));
   $("f").addEventListener("click",e=>{
     const del=e.target.closest("[data-del]");const add=e.target.closest("[data-add]");
     if(del){read();S[KEY[del.dataset.del]].splice(+del.dataset.i,1);renderLists();compute();}
