@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.6.1
+
+For students and anyone new to compliance work.
+
+- **Info buttons.** An (i) next to each term in the calculator (handoffs, running alongside, waiting on standards, dependencies, capacity, planning cycles, mid-cycle entry, blocked periods and code freezes, code complete, evidence and audit readiness, cost of being late, and the main results) opens a short plain-language definition with the matching number from the worked example.
+- **Key terms.** A collapsible "Key terms in plain language" list at the top of the calculator collects every definition in one place.
+- The handoffs definition explains each of the five steps in the worked example.
+- No change to the model or the results.
+
 ## 0.6.0
 
 Built to help teams make the case to leadership for investing in compliance work, following a suggestion from Roman Zhukov.
