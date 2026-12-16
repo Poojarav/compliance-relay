@@ -1,0 +1,52 @@
+# Checks that the Compliance Relay's Gemara export still validates against
+# Gemara's latest Layer 3 Policy schema. Runs weekly and on every change to the
+# export, so a schema change is caught on the Relay side. See GEMARA.md.
+name: Gemara compatibility
+
+on:
+  schedule:
+    - cron: "17 14 * * 1"   # Mondays, 14:17 UTC
+  push:
+    paths: ["gemara/**", "calculator/**", ".github/workflows/gemara-compat.yml"]
+  pull_request:
+    paths: ["gemara/**", "calculator/**", ".github/workflows/gemara-compat.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check out Gemara (main)
+        uses: actions/checkout@v4
+        with:
+          repository: ossf/gemara
+          path: gemara-upstream
+
+      - name: Install CUE
+        run: |
+          CUE_VERSION=$(sed -n 's/^[[:space:]]*version: "\(v[0-9.]*\)"/\1/p' gemara-upstream/cue.mod/module.cue)
+          echo "Gemara asks for CUE ${CUE_VERSION}"
+          curl -sSL "https://github.com/cue-lang/cue/releases/download/${CUE_VERSION}/cue_${CUE_VERSION}_linux_amd64.tar.gz" | tar xz -C /usr/local/bin cue
+          cue version
+
+      - name: Validate the example implementation-plan against Gemara
+        run: |
+          cp gemara/relay_fragment.cue gemara-upstream/
+          cd gemara-upstream
+          echo "Gemara $(cat VERSION 2>/dev/null) at $(git rev-parse --short HEAD)"
+          cue vet -c -d '#RelayFragment' . ../gemara/example-implementation-plan.yaml
+          echo "Valid."
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate the example results JSON
+        run: |
+          pip install --quiet jsonschema
+          python -c "import json,jsonschema; jsonschema.validate(json.load(open('gemara/example-results.json')), json.load(open('gemara/relay-results.schema.json'))); print('Valid.')"

@@ -35,6 +35,10 @@ cue vet -c -d '#RelayFragment' . /path/to/compliance-relay-gemara-plan.yaml
 
 No output means the file is valid. The export was tested against Gemara's main branch (v0.17.0-dev9) on 15 December 2026.
 
+## Staying compatible
+
+The Gemara team has nothing to maintain. A [weekly check](.github/workflows/gemara-compat.yml) in this repository validates the example export against Gemara's latest main branch, using the CUE version Gemara asks for. If a Gemara change breaks the export, the check fails here and the fix happens in the Relay.
+
 ## Limits
 
 - Gemara marks its Layer 3 schema as experimental, so field names may change.
