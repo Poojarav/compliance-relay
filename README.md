@@ -12,9 +12,12 @@ Regulations like the EU Cyber Resilience Act give organizations years. But a req
 - **Spreadsheet:** [`spreadsheet/compliance-relay-calculator.xlsx`](spreadsheet/compliance-relay-calculator.xlsx) works in Excel and Google Sheets. Edit the yellow cells.
 - **Worksheet:** [`worksheet/compliance-relay-worksheet.pdf`](worksheet/compliance-relay-worksheet.pdf) is a one-page printable for workshops.
 - **Guide:** [`GUIDE.md`](GUIDE.md) explains the framework, the calculation, a worked example, where to get your numbers and how to win time back.
+- **Gemara:** [`GEMARA.md`](GEMARA.md) shows how to export a scenario as a Gemara Layer 3 `implementation-plan` and validate it.
 - **Survey questions:** [`SURVEY-QUESTIONS.md`](SURVEY-QUESTIONS.md) is a short, reusable question set for readiness surveys that want to measure *why* organizations expect to be late, not only *whether*.
 
-New in 0.6: a **For leadership** summary you can paste into an email or print on one page, and **What each decision buys**, which shows how many weeks each decision recovers (mid-cycle entry, parallel handoffs, early dependency dates, protected capacity) and the smallest set that makes the work fit. Built to help teams make the case for investing in compliance work.
+New in 0.7: **Export to Gemara** turns a scenario into the `implementation-plan` of a [Gemara](https://gemara.openssf.org/) Layer 3 Policy, with the Relay's results in its notes. See [`GEMARA.md`](GEMARA.md).
+
+In 0.6: a **For leadership** summary you can paste into an email or print on one page, and **What each decision buys**, which shows how many weeks each decision recovers (mid-cycle entry, parallel handoffs, early dependency dates, protected capacity) and the smallest set that makes the work fit. Built to help teams make the case for investing in compliance work.
 
 In 0.5: choose a **company size** to see what the CRA treats differently for that size, and add optional turnover and EU revenue to see the **maximum fine and sales at risk** if the work is late.
 
@@ -45,7 +48,7 @@ Little public data exists on how long these steps take. If you can share rough, 
 
 ## Status
 
-Version 0.6.0. This is a planning model, not a prediction, and not legal advice. It does not interpret any regulation. See [`CHANGELOG.md`](CHANGELOG.md) for what's planned next.
+Version 0.7.0. This is a planning model, not a prediction, and not legal advice. It does not interpret any regulation. See [`CHANGELOG.md`](CHANGELOG.md) for what's planned next.
 
 ## Citing
 
