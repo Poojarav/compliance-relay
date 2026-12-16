@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.7.0
+
+For teams that keep their compliance work in [Gemara](https://gemara.openssf.org/), OpenSSF's GRC Engineering Model.
+
+- **Export to Gemara.** A new panel turns any scenario into the `implementation-plan` of a Gemara Layer 3 Policy. The timelines keep the regulatory dates, and the notes carry the Relay's results: the verdict, the real engineering deadline, the latest start, the handoffs and the ask. Copy it or download it as a `.yaml` file.
+- **Results as JSON.** The same results as values a tool can read (dates, latest start, weeks short or spare, decisions and the ask), described by [`gemara/relay-results.schema.json`](gemara/relay-results.schema.json). Gemara's schema has no fields for them yet, so they travel in a separate file.
+- The export validates against `#ImplementationPlan` in Gemara's `policy.cue` (main branch, v0.17.0-dev9). [`GEMARA.md`](GEMARA.md) explains the mapping and how to validate an export, and [`gemara/example-implementation-plan.yaml`](gemara/example-implementation-plan.yaml) is the worked example's export.
+- No change to the model or the results.
+
 ## 0.6.1
 
 For students and anyone new to compliance work.

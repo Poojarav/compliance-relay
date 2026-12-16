@@ -1,0 +1,75 @@
+{
+  "tool": "compliance-relay",
+  "version": "0.7.0",
+  "schema": "https://github.com/Poojarav/compliance-relay/blob/main/gemara/relay-results.schema.json",
+  "clock-start": "2026-10-29",
+  "deadline": "2027-12-11",
+  "requirement-arrives": "2027-02-11",
+  "engineering-start": "2027-04-01",
+  "engineering-deadline": "2027-10-02",
+  "evaluation-start": "2027-10-30",
+  "capacity": 0.7,
+  "work-needed-weeks": 20,
+  "work-possible-weeks": 16.3,
+  "weeks-spare": -3.7,
+  "fits": false,
+  "latest-start": "2026-09-18",
+  "late-by-weeks": 5.9,
+  "handoffs": [
+    {
+      "label": "Legal interpretation",
+      "weeks": 4,
+      "parallel": false
+    },
+    {
+      "label": "Compliance policy",
+      "weeks": 4,
+      "parallel": false
+    },
+    {
+      "label": "Security program design",
+      "weeks": 3,
+      "parallel": false
+    },
+    {
+      "label": "Finding the right partner teams",
+      "weeks": 2,
+      "parallel": false
+    },
+    {
+      "label": "Product team intake",
+      "weeks": 2,
+      "parallel": false
+    }
+  ],
+  "decisions": [
+    {
+      "decision": "midcycle",
+      "name": "Let compliance work enter mid-cycle",
+      "weeks-recovered": 2.8,
+      "fits": false
+    },
+    {
+      "decision": "parallel",
+      "name": "Run the handoffs in parallel",
+      "weeks-recovered": 8.5,
+      "fits": true
+    },
+    {
+      "decision": "deps",
+      "name": "Agree dependency dates on day one",
+      "weeks-recovered": 0,
+      "fits": false
+    },
+    {
+      "decision": "cap",
+      "name": "Protect the team's time",
+      "weeks-recovered": 2.3,
+      "fits": false
+    }
+  ],
+  "ask": [
+    "parallel"
+  ],
+  "disclaimer": "Planning model based on the user's own estimates. Not legal advice."
+}

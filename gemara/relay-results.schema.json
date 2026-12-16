@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Poojarav/compliance-relay/blob/main/gemara/relay-results.schema.json",
+  "title": "Compliance Relay results",
+  "description": "Machine-readable results of a Compliance Relay scenario, exported alongside a Gemara Layer 3 implementation-plan. Dates are ISO 8601 calendar dates. Weeks are calendar weeks rounded to one decimal.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["tool", "version", "clock-start", "deadline", "requirement-arrives", "engineering-start", "engineering-deadline", "evaluation-start", "capacity", "work-needed-weeks", "work-possible-weeks", "weeks-spare", "fits", "latest-start", "late-by-weeks", "handoffs", "decisions", "ask"],
+  "$defs": {
+    "date": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$"},
+    "decisionKey": {"enum": ["midcycle", "parallel", "deps", "cap"]}
+  },
+  "properties": {
+    "tool": {"const": "compliance-relay"},
+    "version": {"type": "string"},
+    "schema": {"type": "string"},
+    "clock-start": {"$ref": "#/$defs/date", "description": "The day the organization first knows it has to act."},
+    "deadline": {"$ref": "#/$defs/date", "description": "The regulatory deadline. Matches enforcement-timeline.start."},
+    "requirement-arrives": {"$ref": "#/$defs/date", "description": "When the requirement reaches engineers, after handoffs and any wait for guidance."},
+    "engineering-start": {"$ref": "#/$defs/date", "description": "When engineering can start, after planning cycles and dependencies."},
+    "engineering-deadline": {"$ref": "#/$defs/date", "description": "When engineering must finish: the deadline minus code-complete lead time and evidence preparation, moved before any blocked period."},
+    "evaluation-start": {"$ref": "#/$defs/date", "description": "The deadline minus evidence preparation. Matches evaluation-timeline.start."},
+    "capacity": {"type": "number", "minimum": 0, "maximum": 1, "description": "Share of team time available."},
+    "work-needed-weeks": {"type": "number", "minimum": 0},
+    "work-possible-weeks": {"type": "number", "minimum": 0},
+    "weeks-spare": {"type": ["number", "null"], "description": "Possible minus needed. Negative means short. Null when no work is entered."},
+    "fits": {"type": ["boolean", "null"]},
+    "latest-start": {"anyOf": [{"$ref": "#/$defs/date"}, {"type": "null"}], "description": "The latest date the first handoff can begin and still finish on time. Can be before clock-start."},
+    "late-by-weeks": {"type": ["number", "null"], "minimum": 0, "description": "How far clock-start is past latest-start. Zero when on time."},
+    "handoffs": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["label", "weeks", "parallel"], "properties": {"label": {"type": "string"}, "weeks": {"type": "number", "minimum": 0}, "parallel": {"type": "boolean", "description": "Runs alongside the handoff before it."}}}},
+    "decisions": {"type": "array", "description": "What each decision buys, each applied alone to the user's inputs.", "items": {"type": "object", "additionalProperties": false, "required": ["decision", "name", "weeks-recovered", "fits"], "properties": {"decision": {"$ref": "#/$defs/decisionKey"}, "name": {"type": "string"}, "weeks-recovered": {"type": "number", "minimum": 0}, "fits": {"type": ["boolean", "null"]}}}},
+    "ask": {"type": "array", "items": {"$ref": "#/$defs/decisionKey"}, "description": "The decisions the leadership summary asks for, in the order chosen: the smallest set that makes the work fit, or every decision that helps when none is enough. Empty when the work already fits or no decision helps. Check fits and weeks-spare."},
+    "disclaimer": {"type": "string"}
+  }
+}
