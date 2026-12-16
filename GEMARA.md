@@ -10,6 +10,14 @@ The calculator's **Export to Gemara** panel turns any scenario into that `implem
 
 The dates stay what the regulation says. The notes say what the calendar says about reaching them.
 
+## Machine-readable results
+
+Gemara's schema is closed: a field it does not define fails validation. So the YAML keeps the Relay's results in `notes`, where people can read them but tools cannot.
+
+**Download results as JSON** saves the same results as values a tool can read: the dates, the latest start, the weeks short or spare, whether the work fits, each handoff, what each decision buys and the ask. [`gemara/relay-results.schema.json`](gemara/relay-results.schema.json) describes the file, and its `evaluation-start` and `deadline` match the YAML's timelines. [`gemara/example-results.json`](gemara/example-results.json) is the worked example.
+
+Whether Gemara should hold some of these values itself, for example a latest start on the implementation plan, is an open question for the Gemara community.
+
 ## Example
 
 [`gemara/example-implementation-plan.yaml`](gemara/example-implementation-plan.yaml) is the export of the guide's worked example (sample numbers, not data from any organization). The policy's dates look fine, but the notes show the work is 3.7 weeks short, and that running the handoffs in parallel makes it fit.
@@ -30,5 +38,5 @@ No output means the file is valid. The export was tested against Gemara's main b
 ## Limits
 
 - Gemara marks its Layer 3 schema as experimental, so field names may change.
-- The export covers the `implementation-plan` only. Paste it into a full Policy document with your own metadata, contacts, scope, imports and adherence.
+- The YAML covers the `implementation-plan` only. Paste it into a full Policy document with your own metadata, contacts, scope, imports and adherence.
 - How the Relay's results map onto the evaluation and enforcement timelines is a proposal for discussion with the Gemara community, not an agreed convention.
